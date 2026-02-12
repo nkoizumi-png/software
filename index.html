@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本の情報通信・SW業界 構造分析と法務DX相関図</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --layer1-bg: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d); /* Telecom/Infra */
+            --layer2-bg: linear-gradient(135deg, #00416a, #e4e5e6); /* Prime SIer */
+            --layer3-bg: linear-gradient(135deg, #7f7fd5, #86a8e7, #91eae4); /* Mid/Sub SIer */
+            --layer4-bg: linear-gradient(135deg, #11998e, #38ef7d); /* SaaS/Web */
+            --card-bg: #ffffff;
+            --border-color: #ddd;
+            --legal-alert: #d9534f;
+            --legal-safe: #5cb85c;
+            --legal-info: #5bc0de;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- Header Section --- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+        }
+
+        /* --- Structure Visualization --- */
+        .hierarchy-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .layer {
+            border-radius: 8px;
+            padding: 20px;
+            color: white;
+            position: relative;
+        }
+
+        .layer-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .layer-desc {
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            color: #333;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 5px solid #ccc;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        /* Layer Specific Card Borders */
+        .l1 .card { border-left-color: #b21f1f; }
+        .l2 .card { border-left-color: #00416a; }
+        .l3 .card { border-left-color: #7f7fd5; }
+        .l4 .card { border-left-color: #11998e; }
+
+        .card h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.1em;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .stats {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stats span {
+            display: block;
+        }
+
+        .tags {
+            font-size: 0.75em;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .tag {
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* --- Process Flow & Contracts --- */
+        .process-flow {
+            margin-top: 50px;
+            overflow-x: auto;
+        }
+
+        .flow-container {
+            display: flex;
+            justify-content: space-between;
+            min-width: 900px;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .flow-step {
+            flex: 1;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 0 10px;
+            border-radius: 8px;
+            position: relative;
+            font-size: 0.9em;
+        }
+
+        .flow-step::after {
+            content: "➜";
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            color: #999;
+        }
+
+        .flow-step:last-child::after {
+            content: "";
+        }
+
+        .contract-list {
+            margin-top: 10px;
+            padding-left: 15px;
+            font-size: 0.85em;
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        /* --- Legal DX Analysis Matrix --- */
+        .dx-matrix {
+            margin-top: 50px;
+        }
+
+        table.dx-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.95em;
+        }
+
+        .dx-table th, .dx-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            vertical-align: top;
+        }
+
+        .dx-table th {
+            background-color: #f2f2f2;
+            text-align: left;
+            width: 15%;
+        }
+
+        .dx-table td.hypothesis {
+            background-color: #fffaf0;
+        }
+
+        .dx-table td.solution {
+            background-color: #f0faff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.7em;
+            margin-right: 5px;
+        }
+        .badge-esign { background: #e67e22; }
+        .badge-ai { background: #8e44ad; }
+        .badge-clm { background: #2980b9; }
+
+        /* --- Matrix & Comparison --- */
+        .comparison-section {
+            margin-top: 50px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .comparison-section { grid-template-columns: 1fr; }
+        }
+
+        /* --- Print Optimization --- */
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; width: 100%; max-width: 100%; }
+            .layer { page-break-inside: avoid; background: none !important; color: #000; border: 1px solid #ccc; }
+            .layer-title { color: #000; border-bottom: 2px solid #000; }
+            .layer-desc { color: #000; background: none; }
+            .card { break-inside: avoid; border: 1px solid #999; }
+            .flow-container { flex-direction: column; }
+            .flow-step::after { content: "↓"; right: 50%; top: 100%; transform: translateX(50%); }
+            .flow-step:last-child::after { content: ""; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>日本の情報通信・SW業界：構造化マップ & 法務DX課題分析</h1>
+        <p>通信キャリア・SIer・ベンダーの多重階層構造と、それに伴う契約・法務プロセスの可視化</p>
+    </header>
+
+    <section class="hierarchy-section">
+        <h2>1. 業界階層構造（パワーバランス）</h2>
+
+        <div class="layer l1" style="background: var(--layer1-bg);">
+            <div class="layer-title">
+                第1層：通信インフラ & メガプラットフォーマー (The Apex)
+                <span style="font-size:0.6em">役割：土台提供・発注元</span>
+            </div>
+            <div class="layer-desc">
+                膨大な設備投資能力を持つ通信キャリアと、生活インフラを握るプラットフォーマー。業界全体の「最大の発注元」であり、ルールメーカー。
+                <br><strong>力関係：</strong> 圧倒的な資本力でSIerやベンダーをコントロールする。
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>NTTグループ (持株)</h4>
+                    <div class="stats">
+                        <span>売上: 約13兆円</span>
+                        <span>従業員: 約33万人</span>
+                        <span>本社: 東京都千代田区</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">通信</span><span class="tag">SI</span><span class="tag">不動産</span>
+                    </div>
+                    <p style="font-size:0.8em; margin-top:5px;">国内最強の通信基盤。NTTデータ、ドコモ、東西を抱える。</p>
+                </div>
+                <div class="card">
+                    <h4>ソフトバンクグループ</h4>
+                    <div class="stats">
+                        <span>売上: 約6.5兆円(通信)</span>
+                        <span>投資: 世界最大規模</span>
+                        <span>本社: 東京都港区</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">投資</span><span class="tag">通信</span><span class="tag">AI</span>
+                    </div>
+                    <p style="font-size:0.8em; margin-top:5px;">「群戦略」。通信会社に加え、LINEヤフー、PayPay等のWeb経済圏を持つ。</p>
+                </div>
+                <div class="card">
+                    <h4>KDDI (au)</h4>
+                    <div class="stats">
+                        <span>売上: 約5.7兆円</span>
+                        <span>従業員: 約5万人</span>
+                        <span>本社: 東京都千代田区</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">通信</span><span class="tag">金融</span><span class="tag">DX</span>
+                    </div>
+                    <p style="font-size:0.8em; margin-top:5px;">通信とライフデザインの融合。トヨタ自動車が大株主。</p>
+                </div>
+                <div class="card">
+                    <h4>楽天グループ</h4>
+                    <div class="stats">
+                        <span>売上: 約2兆円</span>
+                        <span>従業員: 約3万人</span>
+                        <span>本社: 東京都世田谷区</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">EC</span><span class="tag">FinTech</span><span class="tag">Mobile</span>
+                    </div>
+                    <p style="font-size:0.8em; margin-top:5px;">第4のキャリア。完全仮想化ネットワーク技術を外販。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="layer l2" style="background: var(--layer2-bg);">
+            <div class="layer-title">
+                第2層：プライムSIer (元請け・ITゼネコン)
+                <span style="font-size:0.6em">役割：プロジェクト統括・設計</span>
+            </div>
+            <div class="layer-desc">
+                大企業や官公庁から大規模システム開発を一括で請け負う。実開発は下位層に投げるが、要件定義・PM・品質責任を負う。
+                <br><strong>力関係：</strong> クライアントには弱いが、下請けに対しては生殺与奪の権（発注権）を持つ。
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>NTTデータ</h4>
+                    <div class="stats">
+                        <span>売上: 約4.1兆円</span>
+                        <span>従業員: 約19万人</span>
+                        <span>特徴: 官公庁・金融に圧倒的強み</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">最大手</span><span class="tag">グローバル</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>富士通 (Fujitsu)</h4>
+                    <div class="stats">
+                        <span>売上: 約3.7兆円</span>
+                        <span>従業員: 約12万人</span>
+                        <span>特徴: ハードウェア出身、公共系</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">ITサービス国内首位級</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>日立製作所 (Digital)</h4>
+                    <div class="stats">
+                        <span>売上: 約2.5兆円(ITのみ)</span>
+                        <span>特徴: 社会インフラ×IT (Lumada)</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">製造</span><span class="tag">IoT</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>野村総合研究所 (NRI)</h4>
+                    <div class="stats">
+                        <span>売上: 約7,000億円</span>
+                        <span>利益率: 高収益</span>
+                        <span>特徴: コンサル×システム</span>
+                    </div>
+                    <div class="tags">
+                        <span class="tag">金融</span><span class="tag">流通</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="layer l3" style="background: var(--layer3-bg);">
+            <div class="layer-title">
+                第3層：中堅SIer & パートナー企業
+                <span style="font-size:0.6em">役割：詳細設計・実装・テスト</span>
+            </div>
+            <div class="layer-desc">
+                プライムSIerからの受託開発（2次請け）や、特定領域のソリューション提供を行う。独立系とメーカー系・ユーザー系に分かれる。
+                <br><strong>課題：</strong> 板挟みの位置。上からのコストカット圧力と、下へのリソース確保のバランス。
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>TISインテックグループ</h4>
+                    <div class="stats">
+                        <span>売上: 約5,000億円</span>
+                        <span>特徴: 金融・決済システムに強み</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>SCSK</h4>
+                    <div class="stats">
+                        <span>売上: 約4,500億円</span>
+                        <span>親会社: 住友商事</span>
+                        <span>特徴: 働き方改革先進企業</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>伊藤忠テクノソリューションズ (CTC)</h4>
+                    <div class="stats">
+                        <span>売上: 約5,700億円</span>
+                        <span>特徴: インフラ構築・海外製品に強み</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>BIPROGY (旧日本ユニシス)</h4>
+                    <div class="stats">
+                        <span>売上: 約3,400億円</span>
+                        <span>特徴: 大日本印刷傘下</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="layer l4" style="background: var(--layer4-bg);">
+            <div class="layer-title">
+                第4層：新興SaaS & 開発会社 (Agile & Product)
+                <span style="font-size:0.6em">役割：特定機能提供・サブスクリプション</span>
+            </div>
+            <div class="layer-desc">
+                多重下請け構造から脱却し、プロダクトを直接顧客に提供するモデル。または、Web系受託開発を行う企業。
+                <br><strong>トレンド：</strong> 電子契約やAIなど、業界の非効率を解消するツールプロバイダーが多い。
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h4>Sansan</h4>
+                    <div class="stats">
+                        <span>事業: 名刺管理・請求書DX</span>
+                        <span>特徴: 「アナログ情報のデジタル化」</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>サイボウズ (Cybozu)</h4>
+                    <div class="stats">
+                        <span>事業: kintone, Office</span>
+                        <span>特徴: ノーコード開発の民主化</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>弁護士ドットコム</h4>
+                    <div class="stats">
+                        <span>事業: クラウドサイン</span>
+                        <span>特徴: 日本の電子契約市場シェアNo.1</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>PKSHA Technology</h4>
+                    <div class="stats">
+                        <span>事業: AIアルゴリズム</span>
+                        <span>特徴: 自然言語処理、カスタマーサポート</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>2. 業務プロセスと発生する契約書類型マップ</h2>
+        <p>ウォーターフォール型開発を前提とした、典型的な商流とそこで取り交わされる契約書。</p>
+        
+        <div class="process-flow">
+            <div class="flow-container">
+                <div class="flow-step">
+                    <strong>1. 提案・検討フェーズ</strong><br>
+                    <small>RFP提示、提案書作成、秘密情報の開示</small>
+                    <div class="contract-list">
+                        ● 秘密保持契約書 (NDA)<br>
+                        ● 基本取引契約書 (MSA)<br>
+                        ● 覚書 (MOU)
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <strong>2. 要件定義・契約締結</strong><br>
+                    <small>仕様の確定、金額・納期の合意</small>
+                    <div class="contract-list">
+                        ● ソフトウェア開発委託契約書<br>
+                        (※準委任 or 請負の判断が重要)<br>
+                        ● 個別契約書 (注文書・請書)
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <strong>3. 設計・開発・テスト</strong><br>
+                    <small>外部リソースの調達、ライブラリ利用</small>
+                    <div class="contract-list">
+                        ● 業務委託契約書 (対パートナー)<br>
+                        ● 労働者派遣契約書 (SES/派遣)<br>
+                        ● ライセンス利用規約 (OSS/商用)
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <strong>4. 納品・検収</strong><br>
+                    <small>受入テスト、本番稼働判定</small>
+                    <div class="contract-list">
+                        ● 検収書 (Acceptance Letter)<br>
+                        ● 納品書<br>
+                        ● 変更合意書 (仕様変更時)
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <strong>5. 保守・運用</strong><br>
+                    <small>バグ修正、システム監視、更新</small>
+                    <div class="contract-list">
+                        ● 保守運用契約書<br>
+                        ● SLA (サービスレベル合意書)<br>
+                        ● 利用規約 (SaaS提供の場合)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dx-matrix">
+        <h2>3. 法務・契約業務における課題とDXソリューション仮説</h2>
+        <p>IT業界特有の「多重下請け」「権利関係の複雑さ」「スピード重視」に起因する課題と解決策。</p>
+
+        <table class="dx-table">
+            <thead>
+                <tr>
+                    <th>カテゴリ</th>
+                    <th>発生している課題 (Hypothesis)</th>
+                    <th>DXツールによる解決策 (Solution)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>電子契約<br>(e-Signature)</strong></td>
+                    <td class="hypothesis">
+                        <ul>
+                            <li><strong>印紙税のコスト増:</strong> 請負契約書（第2号文書/第7号文書）の通数が膨大で、年間数千万円規模の印紙代が発生。</li>
+                            <li><strong>多重下請けのリードタイム:</strong> 元請→2次→3次とバケツリレーで製本・押印するため、開発開始までに契約締結が間に合わない（見切り発車の常態化）。</li>
+                            <li><strong>リモートワーク阻害:</strong> 「ハンコ出社」がエンジニア・管理部門の負担に。</li>
+                        </ul>
+                    </td>
+                    <td class="solution">
+                        <span class="badge badge-esign">電子契約</span>
+                        <ul>
+                            <li><strong>印紙税ゼロ化:</strong> 電子データは課税文書に当たらないため、コストを即座に削減。</li>
+                            <li><strong>締結スピード化:</strong> クラウド上で数分で完了。見切り発車によるコンプライアンスリスク（下請法違反等）を低減。</li>
+                            <li><strong>プロセス可視化:</strong> 「誰で止まっているか」が明確になり、督促コストが下がる。</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>AI契約審査<br>(AI Review)</strong></td>
+                    <td class="hypothesis">
+                        <ul>
+                            <li><strong>偽装請負リスクの見落とし:</strong> 準委任契約なのに「完成責任」や「指揮命令権」を推認させる条項（瑕疵担保など）が含まれていないか、人力チェックが限界。</li>
+                            <li><strong>知財帰属の争い:</strong> 成果物の著作権が「受託者」に残るか「発注者」に移転するか、契約ごとのブレが管理できていない。</li>
+                            <li><strong>法務リソース不足:</strong> エンジニア採用増に対し、法務担当者が圧倒的に不足。</li>
+                        </ul>
+                    </td>
+                    <td class="solution">
+                        <span class="badge badge-ai">AIレビュー</span>
+                        <ul>
+                            <li><strong>リスク自動検知:</strong> 「請負」か「準委任」かの判定基準に基づき、矛盾する条項をAIがアラート。</li>
+                            <li><strong>条項の標準化:</strong> 過去の自社有利な条項（プレイブック）を自動提案し、知財帰属などの条件統一を支援。</li>
+                            <li><strong>一次スクリーニング:</strong> 定型的なNDAや業務委託契約をAIが処理し、法務は複雑なアライアンス契約に集中。</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>契約管理<br>(CLM)</strong></td>
+                    <td class="hypothesis">
+                        <ul>
+                            <li><strong>「あの契約どこ？」問題:</strong> 開発案件ごとに、基本契約・個別契約・覚書・仕様変更合意書が散逸。紙とPDFが混在。</li>
+                            <li><strong>更新漏れによるサービス停止:</strong> サーバーやライセンス契約の自動更新/解約期限を忘れ、意図しないコスト発生や、逆に権利失効が起きる。</li>
+                            <li><strong>親子関係の紐付け:</strong> 元請契約の条件（損害賠償上限など）を下請契約に正しく反映（バック・トゥ・バック）できているか確認困難。</li>
+                        </ul>
+                    </td>
+                    <td class="solution">
+                        <span class="badge badge-clm">契約管理システム</span>
+                        <ul>
+                            <li><strong>一元管理と検索性:</strong> OCRで全文検索可能にし、プロジェクト単位で関連契約をツリー表示。</li>
+                            <li><strong>アラート機能:</strong> 更新・解約通知期限の前に自動通知。不要な自動更新を阻止。</li>
+                            <li><strong>契約関係の可視化:</strong> 元請け契約と再委託契約を紐付け管理し、リスクの不整合（例：元請けは賠償無制限だが、下請けには上限あり等）を防ぐ。</li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="comparison-section">
+        <div>
+            <h3>主要3キャリア 力関係・戦略比較</h3>
+            <table class="dx-table" style="font-size:0.8em">
+                <tr>
+                    <th>項目</th>
+                    <th>NTTグループ</th>
+                    <th>KDDI (au)</th>
+                    <th>ソフトバンク</th>
+                </tr>
+                <tr>
+                    <td><strong>強み</strong></td>
+                    <td>圧倒的インフラ、研究開発、政治力</td>
+                    <td>通信×ライフデザイン、トヨタとの連携</td>
+                    <td>投資戦略、AI、PayPay経済圏</td>
+                </tr>
+                <tr>
+                    <td><strong>弱み</strong></td>
+                    <td>意思決定速度、規制の縛り</td>
+                    <td>独自色の弱さ、海外展開</td>
+                    <td>有利子負債、市況依存</td>
+                </tr>
+                <tr>
+                    <td><strong>Sler戦略</strong></td>
+                    <td>NTTデータ (自前最強)</td>
+                    <td>外部連携 (アクセンチュア等)</td>
+                    <td>自社サービス開発中心</td>
+                </tr>
+            </table>
+        </div>
+        <div>
+            <h3>今後の業界トレンドと展望</h3>
+            <ul>
+                <li>
+                    <strong>2025年の崖とレガシー脱却:</strong>
+                    <br>古い基幹システム（メインフレーム）の保守要員が枯渇。クラウド移行（リフト＆シフト）からクラウドネイティブへの転換が急務。
+                </li>
+                <li>
+                    <strong>SIerのビジネスモデル変革:</strong>
+                    <br>「人月商売（受託）」から「成果報酬型」や「SaaS提供型」へ。SIer自身がサービスプロバイダー化する動き（サービス型SI）。
+                </li>
+                <li>
+                    <strong>セキュリティ・経済安保:</strong>
+                    <br>政府クラウド（ガバメントクラウド）への対応や、サプライチェーン全体のセキュリティ確保が契約要件化。
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <footer style="margin-top:50px; text-align:center; color:#777; font-size:0.8em; border-top:1px solid #ddd; padding-top:20px;">
+        <p>Generated by AI Assistant (Gemini) | Data based on public information as of 2024-2025 estimations.</p>
+        <button onclick="window.print()" style="padding:10px 20px; cursor:pointer; background:#333; color:white; border:none; border-radius:4px;">PDF保存 / 印刷</button>
+    </footer>
+</div>
+
+</body>
+</html>
